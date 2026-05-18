@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsHub — Новостной портал</title>
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --bg-secondary: #ffffff;
+      --card: #ffffff;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --danger: #ef4444;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 20px;
+      --transition: 0.25s ease;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --bg-secondary: #111827;
+      --card: #151f32;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #263244;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: rgba(96, 165, 250, 0.15);
+      --danger: #f87171;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, var(--primary-soft), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    button,
+    input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+    }
+
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    /* Header */
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 28px;
+      padding: 20px;
+      background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand h1 {
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: transform var(--transition), background var(--transition);
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-2px);
+      background: color-mix(in srgb, var(--primary-soft) 75%, var(--primary));
+    }
+
+    /* Hero */
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--card), color-mix(in srgb, var(--card) 78%, var(--primary-soft)));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(22px, 4vw, 38px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      pointer-events: none;
+    }
+
+    .hero-card h2 {
+      font-size: clamp(30px, 5vw, 58px);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      max-width: 760px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-card p {
+      margin-top: 18px;
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1.65;
+      max-width: 720px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stats {
+      display: grid;
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 22px;
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card strong {
+      font-size: 34px;
+      letter-spacing: -0.04em;
+    }
+
+    /* Controls */
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .categories {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+    }
+
+    .category-btn {
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      white-space: nowrap;
+      transition: background var(--transition), color var(--transition), transform var(--transition), border var(--transition);
+    }
+
+    .category-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .category-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.3fr auto 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-size: 15px;
+      transition: border var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .btn {
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-weight: 900;
+      transition: transform var(--transition), background var(--transition), opacity var(--transition);
+      min-height: 47px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Status */
+
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin: 26px 2px 16px;
+    }
+
+    .feed-head h2 {
+      font-size: 26px;
+      letter-spacing: -0.04em;
+    }
+
+    .feed-status {
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* News grid */
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .news-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      min-height: 270px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border var(--transition);
+      animation: fadeUp 0.35s ease both;
+    }
+
+    .news-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+    }
+
+    .news-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), #7c3aed);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .date {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .news-title {
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      font-size: 21px;
+      line-height: 1.2;
+      font-weight: 950;
+      letter-spacing: -0.035em;
+      margin-bottom: 12px;
+      transition: color var(--transition);
+    }
+
+    .news-title:hover {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .summary {
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+      flex: 1;
+    }
+
+    .read-more {
+      align-self: flex-start;
+      color: var(--primary);
+      background: transparent;
+      font-weight: 900;
+      padding: 0;
+    }
+
+    .read-more:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 42px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .loading {
+      grid-column: 1 / -1;
+      display: grid;
+      place-items: center;
+      padding: 40px;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    /* Modal */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal {
+      width: min(760px, 100%);
+      max-height: min(760px, 88vh);
+      overflow: auto;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+      padding: clamp(22px, 4vw, 34px);
+      position: relative;
+      animation: scaleIn 0.22s ease;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      margin-left: auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      line-height: 1;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .modal-close:hover {
+      background: var(--danger);
+      color: #fff;
+      transform: rotate(90deg);
+    }
+
+    .modal h3 {
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+      margin: 12px 0 14px;
+    }
+
+    .modal-info {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .modal p {
+      color: var(--text-muted);
+      line-height: 1.8;
+      font-size: 17px;
+      white-space: pre-line;
+    }
+
+    /* Animations */
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Responsive */
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .filters .field:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .news-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        width: min(100% - 22px, 1240px);
+        padding-top: 12px;
+      }
+
+      .header {
+        position: static;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .theme-toggle {
+        justify-content: center;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .feed-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .feed-status {
+        text-align: left;
+      }
+
+      .news-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-meta {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">NH</div>
+        <div>
+          <h1>NewsHub</h1>
+          <p>Умная лента новостей с фильтрами, поиском и темами</p>
+        </div>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" type="button">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Тёмная тема</span>
+      </button>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <h2>Последние новости в удобном формате</h2>
+        <p>
+          Выбирайте категории, ищите материалы по заголовку и описанию, фильтруйте публикации по дате
+          и открывайте полные тексты без перезагрузки страницы.
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <span>Всего материалов</span>
+          <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Категорий</span>
+          <strong>4</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Режим интерфейса</span>
+          <strong id="themeMode">Light</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <nav class="categories" id="categories" aria-label="Категории новостей">
+        <button class="category-btn active" type="button" data-category="all">Все новости</button>
+        <button class="category-btn" type="button" data-category="Технологии">Технологии</button>
+        <button class="category-btn" type="button" data-category="Спорт">Спорт</button>
+        <button class="category-btn" type="button" data-category="Культура">Культура</button>
+        <button class="category-btn" type="button" data-category="Политика">Политика</button>
+      </nav>
+
+      <div class="filters">
+        <div class="field">
+          <label for="searchInput">Поиск по заголовку и описанию</label>
+          <input id="searchInput" type="text" placeholder="Например: искусственный интеллект..." autocomplete="off" />
+        </div>
+
+        <button class="btn btn-primary" id="searchBtn" type="button">Найти</button>
+
+        <div class="field">
+          <label for="dateFrom">Дата с</label>
+          <input id="dateFrom" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="dateTo">Дата по</label>
+          <input id="dateTo" type="date" />
+        </div>
+
+        <button class="btn btn-secondary" id="resetBtn" type="button">Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="feed-head">
+        <h2>Лента новостей</h2>
+        <div class="feed-status" id="feedStatus">Загрузка...</div>
+      </div>
+
+      <div class="news-grid" id="newsGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <article class="modal">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть окно">×</button>
+      <div class="modal-info">
+        <span class="badge" id="modalCategory"></span>
+        <span class="badge" id="modalDate"></span>
+      </div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+    </article>
+  </div>
+
+  <script>
+    const news = [
+      {
+        id: 1,
+        title: "Искусственный интеллект ускоряет разработку медицинских препаратов",
+        summary: "Новые модели машинного обучения помогают исследователям быстрее находить перспективные молекулы.",
+        fullText: `Учёные сообщили о значительном ускорении ранних этапов разработки лекарств благодаря применению искусственного интеллекта.
+
+Алгоритмы анализируют огромные массивы биологических и химических данных, выявляя соединения, которые могут быть эффективны против конкретных заболеваний. Это позволяет сократить время предварительного отбора и снизить затраты на лабораторные эксперименты.
+
+Эксперты отмечают, что ИИ не заменяет врачей и исследователей, но становится мощным инструментом поддержки решений. В ближайшие годы такие системы могут стать стандартом для фармацевтических компаний и научных центров.`,
+        date: "2026-05-05",
+        category: "Технологии"
+      },
+      {
+        id: 2,
+        title: "Национальная сборная одержала важную победу в финале турнира",
+        summary: "Команда показала уверенную игру и забила решающий мяч в последние минуты встречи.",
+        fullText: `Национальная сборная выиграла напряжённый финальный матч, который держал болельщиков в ожидании до последних секунд.
+
+Первый тайм прошёл в равной борьбе, однако после перерыва команда усилила давление и стала чаще создавать опасные моменты. Решающая атака состоялась на 88-й минуте, когда нападающий точно пробил в дальний угол ворот.
+
+Тренерский штаб отметил дисциплину игроков, грамотную работу в обороне и высокий командный дух. Победа стала одной из самых ярких для сборной за последние годы.`,
+        date: "2026-05-04",
+        category: "Спорт"
+      },
+      {
+        id: 3,
+        title: "В столице открылся фестиваль современного искусства",
+        summary: "Выставки, лекции, перформансы и мультимедийные инсталляции будут доступны всю неделю.",
+        fullText: `В столице стартовал крупный фестиваль современного искусства, объединивший художников, кураторов и зрителей из разных регионов.
+
+Главной темой фестиваля стала связь человека, города и цифровой среды. Посетители смогут увидеть интерактивные инсталляции, видеоработы, экспериментальные театральные постановки и публичные дискуссии.
+
+Организаторы подчёркивают, что фестиваль ориентирован не только на профессиональное сообщество, но и на широкую аудиторию. Многие события будут бесплатными.`,
+        date: "2026-05-02",
+        category: "Культура"
+      },
+      {
+        id: 4,
+        title: "Парламент рассмотрит новый пакет экономических инициатив",
+        summary: "Документ включает меры поддержки малого бизнеса, налоговые изменения и инвестиционные стимулы.",
+        fullText: `Парламент готовится к рассмотрению пакета экономических инициатив, направленных на поддержку предпринимателей и стимулирование инвестиций.
+
+Среди предложений — упрощение отчётности для малого бизнеса, расширение программ льготного кредитования и корректировка отдельных налоговых механизмов. Авторы проекта считают, что меры помогут ускорить развитие региональной экономики.
+
+Обсуждение документа пройдёт в несколько этапов. Представители бизнеса и экспертного сообщества смогут направить свои предложения до финального голосования.`,
+        date: "2026-04-29",
+        category: "Политика"
+      },
+      {
+        id: 5,
+        title: "Новая линейка смартфонов получила спутниковую связь",
+        summary: "Производитель представил устройства с улучшенной автономностью, камерой и возможностью связи вне сети.",
+        fullText: `Крупный технологический бренд представил новую линейку смартфонов, одной из ключевых функций которой стала поддержка спутниковой связи.
+
+Технология позволит отправлять экстренные сообщения даже там, где отсутствует покрытие мобильных операторов. Кроме того, устройства получили более энергоэффективные процессоры, обновлённые камеры и усиленную защиту корпуса.
+
+Аналитики ожидают высокий спрос на модели среди путешественников, специалистов полевых служб и пользователей, которым важна надёжность связи в сложных условиях.`,
+        date: "2026-04-26",
+        category: "Технологии"
+      },
+      {
+        id: 6,
+        title: "Легкоатлет установил новый национальный рекорд",
+        summary: "Спортсмен превзошёл прежнее достижение на крупном международном старте.",
+        fullText: `На международных соревнованиях легкоатлет установил новый национальный рекорд, улучшив предыдущий результат почти на полсекунды.
+
+После финиша спортсмен отметил, что ключевую роль сыграли подготовка, восстановление и работа команды тренеров. Рекорд стал результатом нескольких сезонов системной работы.
+
+Федерация лёгкой атлетики уже поздравила спортсмена и заявила, что новый результат укрепляет позиции страны перед предстоящими чемпионатами.`,
+        date: "2026-04-21",
+        category: "Спорт"
+      },
+      {
+        id: 7,
+        title: "Киностудия объявила дату премьеры исторической драмы",
+        summary: "Фильм расскажет о переломном периоде страны и выйдет в широкий прокат осенью.",
+        fullText: `Киностудия официально объявила дату премьеры новой исторической драмы, работа над которой продолжалась более двух лет.
+
+Создатели уделили особое внимание деталям эпохи: костюмам, декорациям, языку персонажей и музыкальному сопровождению. В проекте приняли участие известные актёры и консультанты-историки.
+
+По словам режиссёра, фильм не стремится быть сухой реконструкцией событий. Главная задача картины — показать людей, оказавшихся перед сложным моральным выбором.`,
+        date: "2026-04-19",
+        category: "Культура"
+      },
+      {
+        id: 8,
+        title: "Правительство утвердило программу цифровизации регионов",
+        summary: "Новая программа направлена на развитие онлайн-сервисов, связи и цифровой инфраструктуры.",
+        fullText: `Правительство утвердило программу цифровизации регионов, рассчитанную на несколько лет.
+
+В рамках инициативы планируется модернизировать государственные онлайн-сервисы, расширить доступ к высокоскоростному интернету и внедрить цифровые инструменты в сферы образования, здравоохранения и транспорта.
+
+Отдельное внимание будет уделено малым городам и удалённым территориям. Ожидается, что программа повысит доступность услуг и снизит административную нагрузку на граждан.`,
+        date: "2026-04-15",
+        category: "Политика"
+      },
+      {
+        id: 9,
+        title: "Разработчики представили открытую платформу для обучения программированию",
+        summary: "Сервис предлагает интерактивные задачи, проекты и персональные рекомендации для новичков.",
+        fullText: `Команда разработчиков запустила открытую образовательную платформу для изучения программирования.
+
+Пользователи смогут проходить интерактивные уроки, решать практические задачи и собирать портфолио проектов. Система рекомендаций подстраивается под уровень ученика и предлагает материалы для постепенного роста.
+
+Платформа будет развиваться совместно с сообществом: авторы планируют добавить курсы по веб-разработке, анализу данных, кибербезопасности и мобильным приложениям.`,
+        date: "2026-04-10",
+        category: "Технологии"
+      },
+      {
+        id: 10,
+        title: "Музей запустил ночные экскурсии с дополненной реальностью",
+        summary: "Посетители смогут увидеть исторические экспонаты в новом интерактивном формате.",
+        fullText: `Городской музей начал проводить ночные экскурсии с использованием технологий дополненной реальности.
+
+С помощью специальных устройств посетители могут увидеть реконструкции исторических сцен, дополнительные материалы и виртуальные комментарии экспертов. Новый формат делает экспозицию более наглядной и эмоциональной.
+
+Первые экскурсии уже вызвали большой интерес, поэтому музей планирует расширить расписание и добавить новые тематические маршруты.`,
+        date: "2026-04-06",
+        category: "Культура"
+      },
+      {
+        id: 11,
+        title: "Футбольный клуб подписал перспективного полузащитника",
+        summary: "Контракт рассчитан на несколько сезонов, игрок уже приступил к тренировкам с командой.",
+        fullText: `Футбольный клуб объявил о подписании молодого полузащитника, которого эксперты называют одним из самых перспективных игроков своего поколения.
+
+Спортивный директор отметил универсальность новичка, его видение поля и способность быстро принимать решения под давлением. Ожидается, что игрок сможет усилить конкуренцию в центре поля.
+
+Болельщики уже активно обсуждают трансфер, а тренерский штаб планирует постепенно вводить футболиста в основной состав.`,
+        date: "2026-03-31",
+        category: "Спорт"
+      },
+      {
+        id: 12,
+        title: "Эксперты обсудили реформу городской транспортной системы",
+        summary: "Предложения касаются новых маршрутов, выделенных полос и экологичного общественного транспорта.",
+        fullText: `Эксперты, представители администрации и общественные организации обсудили возможную реформу городской транспортной системы.
+
+Среди ключевых предложений — оптимизация маршрутов, развитие выделенных полос, обновление автобусного парка и создание удобных пересадочных узлов. Особый акцент сделан на снижении пробок и загрязнения воздуха.
+
+Итоговый план будет доработан после общественных слушаний и анализа пассажиропотоков.`,
+        date: "2026-03-25",
+        category: "Политика"
+      }
+    ];
+
+    const state = {
+      category: null,
+      query: "",
+      dateFrom: "",
+      dateTo: ""
+    };
+
+    const elements = {
+      body: document.body,
+      themeToggle: document.getElementById("themeToggle"),
+      themeIcon: document.getElementById("themeIcon"),
+      themeText: document.getElementById("themeText"),
+      themeMode: document.getElementById("themeMode"),
+      totalCount: document.getElementById("totalCount"),
+
+      categories: document.getElementById("categories"),
+      categoryButtons: document.querySelectorAll(".category-btn"),
+
+      searchInput: document.getElementById("searchInput"),
+      searchBtn: document.getElementById("searchBtn"),
+      dateFrom: document.getElementById("dateFrom"),
+      dateTo: document.getElementById("dateTo"),
+      resetBtn: document.getElementById("resetBtn"),
+
+      newsGrid: document.getElementById("newsGrid"),
+      feedStatus: document.getElementById("feedStatus"),
+
+      modalOverlay: document.getElementById("modalOverlay"),
+      modalClose: document.getElementById("modalClose"),
+      modalCategory: document.getElementById("modalCategory"),
+      modalDate: document.getElementById("modalDate"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalText: document.getElementById("modalText")
+    };
+
+    elements.totalCount.textContent = news.length;
+
+    let renderRequestId = 0;
+    let debounceTimer = null;
+
+    function formatDate(dateString) {
+      return new Intl.DateTimeFormat("ru-RU", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      }).format(new Date(dateString));
+    }
+
+    function getFilteredNews() {
+      const normalizedQuery = state.query.trim().toLowerCase();
+
+      return news
+        .filter(item => {
+          const byCategory = !state.category || item.category === state.category;
+
+          const searchableText = `${item.title} ${item.summary}`.toLowerCase();
+          const bySearch = !normalizedQuery || searchableText.includes(normalizedQuery);
+
+          const itemDate = new Date(item.date + "T00:00:00");
+          const fromDate = state.dateFrom ? new Date(state.dateFrom + "T00:00:00") : null;
+          const toDate = state.dateTo ? new Date(state.dateTo + "T23:59:59") : null;
+
+          const byDateFrom = !fromDate || itemDate >= fromDate;
+          const byDateTo = !toDate || itemDate <= toDate;
+
+          return byCategory && bySearch && byDateFrom && byDateTo;
+        })
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    function updateActiveCategory() {
+      elements.categoryButtons.forEach(button => {
+        const buttonCategory = button.dataset.category;
+        const isActive =
+          (!state.category && buttonCategory === "all") ||
+          state.category === buttonCategory;
+
+        button.classList.toggle("active", isActive);
+      });
+    }
+
+    function updateStatus(count) {
+      const parts = [];
+
+      if (state.category) parts.push(`категория: ${state.category}`);
+      if (state.query.trim()) parts.push(`поиск: «${state.query.trim()}»`);
+      if (state.dateFrom) parts.push(`с ${formatDate(state.dateFrom)}`);
+      if (state.dateTo) parts.push(`по ${formatDate(state.dateTo)}`);
+
+      const filterText = parts.length ? `, ${parts.join(", ")}` : "";
+      elements.feedStatus.textContent = `Найдено: ${count}${filterText}`;
+    }
+
+    function createNewsCard(item) {
+      const article = document.createElement("article");
+      article.className = "news-card";
+
+      article.innerHTML = `
+        <div class="card-meta">
+          <span class="badge">${item.category}</span>
+          <time class="date" datetime="${item.date}">${formatDate(item.date)}</time>
+        </div>
+
+        <button class="news-title" type="button" data-id="${item.id}">
+          ${item.title}
+        </button>
+
+        <p class="summary">${item.summary}</p>
+
+        <button class="read-more" type="button" data-id="${item.id}">
+          Читать полностью →
+        </button>
+      `;
+
+      return article;
+    }
+
+    function showLoading() {
+      elements.newsGrid.innerHTML = `
+        <div class="loading">
+          <div>
+            <div class="spinner"></div>
+            <div>Обновляем ленту...</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNewsAsync() {
+      const currentRequestId = ++renderRequestId;
+
+      updateActiveCategory();
+      showLoading();
+
+      setTimeout(() => {
+        if (currentRequestId !== renderRequestId) return;
+
+        const filteredNews = getFilteredNews();
+
+        elements.newsGrid.innerHTML = "";
+
+        if (filteredNews.length === 0) {
+          elements.newsGrid.innerHTML = `<div class="empty">Ничего не найдено</div>`;
+        } else {
+          filteredNews.forEach(item => {
+            elements.newsGrid.appendChild(createNewsCard(item));
+          });
+        }
+
+        updateStatus(filteredNews.length);
+      }, 180);
+    }
+
+    function openModal(id) {
+      const item = news.find(newsItem => newsItem.id === Number(id));
+      if (!item) return;
+
+      elements.modalCategory.textContent = item.category;
+      elements.modalDate.textContent = formatDate(item.date);
+      elements.modalTitle.textContent = item.title;
+      elements.modalText.textContent = item.fullText;
+
+      elements.modalOverlay.classList.add("show");
+      elements.modalOverlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      elements.modalOverlay.classList.remove("show");
+      elements.modalOverlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function resetFilters() {
+      state.category = null;
+      state.query = "";
+      state.dateFrom = "";
+      state.dateTo = "";
+
+      elements.searchInput.value = "";
+      elements.dateFrom.value = "";
+      elements.dateTo.value = "";
+
+      renderNewsAsync();
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+
+      elements.body.classList.toggle("dark", isDark);
+      elements.themeIcon.textContent = isDark ? "☀️" : "🌙";
+      elements.themeText.textContent = isDark ? "Светлая тема" : "Тёмная тема";
+      elements.themeMode.textContent = isDark ? "Dark" : "Light";
+
+      localStorage.setItem("newsHubTheme", theme);
+    }
+
+    elements.categories.addEventListener("click", event => {
+      const button = event.target.closest(".category-btn");
+      if (!button) return;
+
+      const selectedCategory = button.dataset.category;
+
+      if (selectedCategory === "all") {
+        state.category = null;
+      } else {
+        state.category = state.category === selectedCategory ? null : selectedCategory;
+      }
+
+      renderNewsAsync();
+    });
+
+    elements.searchInput.addEventListener("input", event => {
+      clearTimeout(debounceTimer);
+
+      debounceTimer = setTimeout(() => {
+        state.query = event.target.value;
+        renderNewsAsync();
+      }, 350);
+    });
+
+    elements.searchBtn.addEventListener("click", () => {
+      clearTimeout(debounceTimer);
+      state.query = elements.searchInput.value;
+      renderNewsAsync();
+    });
+
+    elements.searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        clearTimeout(debounceTimer);
+        state.query = elements.searchInput.value;
+        renderNewsAsync();
+      }
+    });
+
+    elements.dateFrom.addEventListener("change", event => {
+      state.dateFrom = event.target.value;
+      renderNewsAsync();
+    });
+
+    elements.dateTo.addEventListener("change", event => {
+      state.dateTo = event.target.value;
+      renderNewsAsync();
+    });
+
+    elements.resetBtn.addEventListener("click", resetFilters);
+
+    elements.newsGrid.addEventListener("click", event => {
+      const button = event.target.closest("[data-id]");
+      if (!button) return;
+
+      openModal(button.dataset.id);
+    });
+
+    elements.modalClose.addEventListener("click", closeModal);
+
+    elements.modalOverlay.addEventListener("click", event => {
+      if (event.target === elements.modalOverlay) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    });
+
+    elements.themeToggle.addEventListener("click", () => {
+      const nextTheme = elements.body.classList.contains("dark") ? "light" : "dark";
+      applyTheme(nextTheme);
+    });
+
+    const savedTheme = localStorage.getItem("newsHubTheme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+    renderNewsAsync();
+  </script>
+</body>
+</html>
